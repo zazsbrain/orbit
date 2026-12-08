@@ -596,7 +596,7 @@ function computeFit(){
     var first = $('deck').querySelector('.project-card');
     var cardW = first ? first.offsetWidth : 560;
     fit.fx = clamp(W / 1280, .3, 1);
-    var byW = (.94 * W) / (cardW * 1.265);
+    var byW = ((window.innerWidth <= 680 ? .80 : .94) * W) / (cardW * 1.265);
     var byH = clamp(H / 718, .5, 1.15);
     fit.fs = Math.min(1.15, byW, byH);
     var ring = $('ring');
