@@ -1,0 +1,36 @@
+# Orbit by ZAZSBRAIN
+
+**A rotating 3D deck for your projects. One file, no account, your data stays in your browser.**
+
+### [▶ Try it live](https://zazsbrain.github.io/orbit/) · [⬇ Download orbit.html](https://raw.githubusercontent.com/zazsbrain/orbit/main/orbit.html)
+
+![Orbit on desktop](screenshots/desktop-1280x800.png)
+
+<!-- Demo GIF coming soon: add it here, e.g. ![Orbit demo](screenshots/demo.gif) -->
+
+<p align="center">
+  <img src="screenshots/ipad-1024x1366.png" alt="Orbit on iPad" width="45%">
+  &nbsp;
+  <img src="screenshots/phone-390x844.png" alt="Orbit on phone" width="22%">
+</p>
+
+## Features
+
+- Drag, flick or use the arrow keys to rotate the deck
+- Add, edit and delete projects, with restore from Deleted
+- Import and export your projects as JSON
+- Download the app with or without your projects
+- Works on iPad and phone
+- 10 example projects to start
+
+## How to use
+
+Download `orbit.html` and open it in any modern browser. There's nothing to install.
+
+## Your data
+
+Your projects are stored in your browser's `localStorage`. Nothing is sent to a server. Export JSON regularly to keep a backup.
+
+## License
+
+[MIT](LICENSE) © 2026 ZAZSBRAIN (David Zasloff)

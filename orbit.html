@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Orbit · Project Orbit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305070d'/%3E%3Cellipse cx='32' cy='36' rx='24' ry='9' fill='none' stroke='%23d8b36a' stroke-width='3'/%3E%3Ccircle cx='32' cy='22' r='7' fill='%23d8b36a'/%3E%3C/svg%3E">
+<style>
+:root{
+    --bg:#05070d;
+    --panel:#0c101a;
+    --line:#242b3c;
+    --gold:#d8b36a;
+    --gold2:#9d742e;
+    --text:#f4f4f8;
+    --muted:#9ca3af;
+    --green:#32d583;
+    --red:#ef4444;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{
+    margin:0;width:100%;height:100%;overflow:hidden;
+    background:radial-gradient(circle at 50% 45%,#151022 0%,#06070d 55%,#020308 100%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;}
+button,input,select,textarea{font:inherit;color:inherit;}
+button{cursor:pointer;}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+
+/* ===== HEADER ===== */
+.header{
+    min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:10px 28px;padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right));
+    border-bottom:1px solid rgba(255,255,255,.08);background:rgba(5,7,13,.88);
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    position:relative;z-index:80;flex:0 0 auto;
+}
+.brand h1{margin:0;font-size:25px;letter-spacing:2px;font-weight:900;text-transform:uppercase;}
+.brand div{color:rgba(156,163,175,.78);font-size:11px;margin-top:2px;}
+.stats{display:flex;gap:4px;flex:0 1 auto;min-width:0;}
+.stat{
+    width:94px;height:54px;min-width:0;flex:1 1 94px;max-width:104px;
+    border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;background:#0e1422;
+    box-shadow:inset 0 0 20px rgba(255,255,255,.025);
+}
+.stat b{font-size:23px;color:var(--gold);line-height:1;}
+.stat span{font-size:9px;text-transform:uppercase;color:#c9cad3;margin-top:5px;letter-spacing:.05em;white-space:nowrap;}
+.header-actions{display:flex;gap:8px;align-items:center;flex:0 0 auto;}
+.header-btn{
+    border:1px solid var(--line);border-radius:11px;padding:0 16px;min-height:46px;
+    background:#111827;color:#fff;text-decoration:none;font-size:13px;display:inline-flex;
+    align-items:center;justify-content:center;
+}
+.header-btn.deleted-link{min-width:90px;padding:6px 14px;flex-direction:column;line-height:1.05;}
+.header-btn.deleted-link .deleted-label{font-size:12px;}
+.header-btn.deleted-link .deleted-count{margin-top:2px;font-size:12px;font-weight:800;color:var(--gold);}
+.header-btn.data,.header-btn.deleted-link{opacity:.88;}
+.header-btn.data:hover,.header-btn.deleted-link:hover{opacity:1;}
+.header-btn.primary{
+    background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;border-color:var(--gold);
+    font-weight:900;padding:0 20px;box-shadow:0 0 18px rgba(216,179,106,.16);
+}
+.header-btn .short{display:none;}
+
+/* ===== STAGE / ORBIT ===== */
+.stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;perspective:1600px;touch-action:none;}
+.deck{position:absolute;left:50%;top:50%;width:1px;height:1px;transform-style:preserve-3d;transform:translate(-50%,-50%) rotateX(0deg);}
+.orbit{
+    position:absolute;left:50%;top:77%;width:1220px;height:250px;
+    transform:translate(-50%,-50%) rotateX(74deg);
+    border:2px solid rgba(216,179,106,.72);border-radius:50%;
+    box-shadow:0 0 20px rgba(216,179,106,.65),inset 0 0 28px rgba(216,179,106,.32);opacity:.95;pointer-events:none;
+}
+
+/* ===== PROJECT CARD ===== */
+.project-card{
+    position:absolute;width:560px;min-height:430px;left:-280px;top:-255px;border-radius:24px;padding:18px 18px 18px 22px;
+    background:linear-gradient(180deg,rgba(18,23,36,.96),rgba(10,14,24,.96));
+    border:1px solid rgba(216,179,106,.38);
+    box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 34px rgba(216,179,106,.28);
+    transform-style:flat;backface-visibility:hidden;transition:all .45s ease;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;
+}
+.project-card::before{
+    content:"";position:absolute;left:0;top:26px;bottom:26px;width:5px;border-radius:0 4px 4px 0;
+    background:var(--tag,var(--gold));box-shadow:0 0 14px var(--tag,var(--gold));
+}
+.card-top{display:flex;justify-content:space-between;align-items:center;color:#aeb4c2;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;}
+.example-chip{border:1px solid rgba(216,179,106,.55);color:#ead7a3;border-radius:999px;padding:2px 9px;font-size:10px;letter-spacing:.12em;}
+.project-key{color:var(--gold);font-weight:800;font-size:15px;text-transform:uppercase;margin-top:12px;display:flex;align-items:center;gap:8px;}
+.project-title{font-size:30px;line-height:1.03;font-weight:900;margin:7px 0 8px;overflow-wrap:anywhere;}
+.objective{font-size:15px;color:#e6e7ee;line-height:1.24;min-height:74px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
+.next{margin-top:10px;padding:10px 12px;border-radius:16px;background:rgba(92,68,32,.28);border:1px solid rgba(216,179,106,.5);}
+.next b{display:block;color:#ead7a3;text-transform:uppercase;font-size:12px;margin-bottom:7px;letter-spacing:.07em;}
+.next span{font-size:16px;line-height:1.22;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:9px;}
+.meta>div{border:1px solid var(--line);border-radius:13px;padding:8px;background:#111827;min-width:0;}
+.meta small{display:block;color:#aeb4c2;text-transform:uppercase;font-size:10px;margin-bottom:6px;letter-spacing:.05em;}
+.meta strong{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:7px;}
+.dot{width:11px;height:11px;min-width:11px;min-height:11px;border-radius:999px;display:inline-block;box-shadow:0 0 9px rgba(255,255,255,.42);}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px;}
+.controls button{border-radius:12px;padding:0 12px;min-height:48px;flex:1 1 0;min-width:0;text-align:center;font-weight:800;font-size:13px;letter-spacing:.04em;}
+.details{border:1px solid rgba(216,179,106,.45);background:rgba(216,179,106,.12);color:#ead7a3;}
+.edit-project{border:1px solid rgba(96,165,250,.35);background:linear-gradient(180deg,#1e3a5f,#102033);color:#b6d4f2;}
+.delete-project{border:1px solid rgba(239,68,68,.45);background:rgba(127,29,29,.20);color:#fca5a5;}
+
+/* ===== HINTS / ARROWS / FOOTER ===== */
+.spin{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:40;text-align:center;color:#ead7a3;letter-spacing:3px;font-size:12px;white-space:nowrap;pointer-events:none;}
+.nav-arrow{
+    position:absolute;top:50%;margin-top:-28px;width:56px;height:56px;border-radius:50%;z-index:90;
+    border:1px solid rgba(216,179,106,.55);background:rgba(8,11,19,.78);color:var(--gold);font-size:26px;line-height:1;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(216,179,106,.18);
+}
+.nav-arrow:hover{background:rgba(216,179,106,.16);}
+.nav-arrow.left{left:max(14px,env(safe-area-inset-left));}
+.nav-arrow.right{right:max(14px,env(safe-area-inset-right));}
+.foot{flex:0 0 auto;text-align:center;font-size:11px;color:rgba(156,163,175,.72);padding:7px 12px calc(7px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.05);background:rgba(5,7,13,.6);position:relative;z-index:80;}
+.empty-state{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;z-index:50;}
+.empty-state.show{display:flex;}
+.empty-state h2{margin:0;font-size:28px;}
+.empty-state p{margin:0;color:var(--muted);max-width:420px;line-height:1.45;}
+.empty-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+
+/* ===== MODALS ===== */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:200;}
+.modal.open{display:flex;}
+.sheet{width:min(720px,100%);max-height:94vh;max-height:94dvh;overflow:auto;background:#141619;border:1px solid #343941;border-radius:18px;padding:22px;box-shadow:0 30px 100px rgba(0,0,0,.75);}
+.sheet h2{margin:0 0 5px;font-size:23px;}
+.help{color:var(--muted);font-size:14px;line-height:1.45;margin-bottom:16px;}
+.field{margin:14px 0;}
+.field label,.field .lbl{display:block;color:#a5abb3;font-size:12px;letter-spacing:.08em;font-weight:700;margin-bottom:7px;text-transform:uppercase;}
+input[type=text],input[type=date],select,textarea{
+    width:100%;background:#0e1012;border:1px solid #30353b;color:#fff;border-radius:10px;padding:12px 13px;min-height:48px;font-size:16px;color-scheme:dark;
+}
+textarea{min-height:110px;resize:vertical;line-height:1.4;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 2px rgba(216,179,106,.25);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;}
+.swatch{width:46px;height:46px;border-radius:50%;border:3px solid transparent;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.25);padding:0;}
+.swatch[aria-checked=true]{border-color:#fff;box-shadow:0 0 0 2px var(--c),0 0 14px var(--c);}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap;}
+.modal-actions .spacer{flex:1;}
+.modal-btn{border:1px solid #363c43;background:#171a1e;color:#fff;border-radius:11px;padding:0 20px;min-height:48px;font-weight:600;font-size:15px;}
+.modal-btn.primary{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;border-color:var(--gold);font-weight:800;}
+.modal-btn.good{background:#173525;border-color:#245d3d;color:#bdf4d3;}
+.modal-btn.danger{background:rgba(127,29,29,.25);border-color:rgba(239,68,68,.55);color:#fca5a5;}
+.form-error{color:#fca5a5;font-size:13px;min-height:18px;margin-top:6px;}
+.menu-list{display:grid;gap:10px;margin-top:10px;}
+.menu-list .modal-btn{text-align:left;padding:12px 16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;}
+.menu-list .modal-btn small{color:var(--muted);font-weight:400;font-size:12px;}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;}
+.detail-grid>div{border:1px solid var(--line);border-radius:12px;padding:10px;background:#111827;min-width:0;}
+.detail-grid small{display:block;color:#aeb4c2;text-transform:uppercase;font-size:10px;margin-bottom:6px;letter-spacing:.05em;}
+.detail-grid strong{font-size:14px;font-weight:500;display:flex;align-items:center;gap:7px;}
+.detail-text{white-space:pre-wrap;line-height:1.5;color:#e6e7ee;overflow-wrap:anywhere;}
+.detail-label{color:#ead7a3;text-transform:uppercase;font-size:12px;letter-spacing:.07em;margin:14px 0 6px;font-weight:700;}
+.detail-code{color:var(--gold);font-weight:800;text-transform:uppercase;font-size:14px;display:flex;align-items:center;gap:8px;}
+.detail-title{font-size:28px;font-weight:900;margin:6px 0;line-height:1.1;overflow-wrap:anywhere;}
+.stamp{color:var(--muted);font-size:12px;margin-top:14px;}
+
+/* ===== DELETED VIEW ===== */
+.panel{position:fixed;inset:0;z-index:150;background:var(--bg);display:none;flex-direction:column;}
+.panel.open{display:flex;}
+.panel-head{padding:20px 28px;border-bottom:1px solid #293044;display:flex;justify-content:space-between;align-items:center;gap:12px;flex:0 0 auto;}
+.panel-head h1{margin:0;font-size:30px;}
+.panel-head .sub{color:var(--muted);margin-top:5px;font-size:14px;}
+.panel-body{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;}
+.panel-body main{max-width:1100px;margin:auto;padding:26px 22px 60px;}
+.dcard{background:#101522;border:1px solid #293044;border-radius:16px;padding:20px;margin-bottom:16px;border-left:5px solid var(--tag,var(--gold));}
+.dcard .key{color:var(--gold);font-weight:800;text-transform:uppercase;font-size:13px;}
+.dcard .title{font-size:24px;font-weight:800;margin-top:7px;overflow-wrap:anywhere;}
+.dcard .objective{margin-top:10px;line-height:1.45;min-height:0;display:block;font-size:15px;}
+.dcard .deleted{color:var(--muted);margin-top:15px;font-size:13px;}
+.dcard .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+.dcard .btns button{min-height:48px;border-radius:11px;padding:0 20px;font-weight:800;font-size:14px;}
+.restore{border:1px solid rgba(34,197,94,.45);background:rgba(20,83,45,.30);color:#bbf7d0;}
+.forever{border:1px solid rgba(239,68,68,.45);background:rgba(127,29,29,.20);color:#fca5a5;}
+.empty-deleted{color:var(--muted);padding:40px 0;font-size:16px;}
+
+/* ===== TOAST ===== */
+.foot .sep{opacity:.5;margin:0 4px;}
+.linkbtn{background:none;border:0;color:#ead7a3;font-size:11px;text-decoration:underline;padding:10px 8px;margin:-10px 0;min-height:44px;}
+.toast{position:fixed;left:50%;bottom:calc(46px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:400;
+    background:#10141f;border:1px solid rgba(216,179,106,.55);color:#f4f4f8;border-radius:14px;padding:12px 16px;display:flex;gap:14px;align-items:center;
+    box-shadow:0 14px 50px rgba(0,0,0,.7);pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100vw - 24px);font-size:14px;}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;}
+.toast button{border:1px solid rgba(216,179,106,.55);background:rgba(216,179,106,.14);color:#ead7a3;border-radius:9px;min-height:36px;padding:0 14px;font-weight:800;}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1100px){
+    .header{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));}
+    .stat{width:76px;flex-basis:76px;}
+    .stat span{letter-spacing:.02em;}
+}
+@media(max-width:900px){
+    .header{flex-wrap:wrap;padding-top:9px;padding-bottom:9px;row-gap:8px;}
+    .brand{order:1;}
+    .header-actions{order:2;margin-left:auto;}
+    .stats{order:3;flex:1 1 100%;gap:5px;}
+    .stat{width:auto;max-width:none;flex:1 1 0;height:46px;}
+    .stat b{font-size:20px;}
+    .project-card{width:430px;left:-215px;min-height:360px;padding:16px 16px 16px 20px;}
+    .project-title{font-size:28px;}
+    .objective{min-height:70px;}
+    .next span{font-size:15px;}
+}
+@media(max-width:680px){
+    .brand h1{font-size:22px;}
+    .header-btn{padding:0 12px;}
+    .header-btn.primary{padding:0 14px;}
+    .header-btn .long{display:none;}
+    .header-btn .short{display:inline;}
+    .stat span{font-size:8px;}
+    .project-card{width:350px;left:-175px;min-height:360px;}
+    .project-title{font-size:25px;}
+    .meta strong{font-size:11px;}
+    .controls button{font-size:11px;padding:0 6px;}
+    .row2,.row3{grid-template-columns:1fr;}
+    .detail-grid{grid-template-columns:1fr;}
+    .nav-arrow{top:auto;bottom:10px;margin-top:0;width:52px;height:52px;}
+    .spin{bottom:26px;font-size:10px;letter-spacing:2px;}
+    .modal{padding:10px;}
+    .panel-head{padding:14px 16px;}
+    .panel-head h1{font-size:24px;}
+}
+@media(max-height:560px){
+    .header{min-height:60px;padding-top:6px;padding-bottom:6px;}
+    .nav-arrow{width:48px;height:48px;margin-top:-24px;top:50%;bottom:auto;}
+}
+@media(prefers-reduced-motion:reduce){.toast{transition:none;}}
+</style>
+</head>
+<body>
+
+<header class="header">
+    <div class="brand">
+        <h1>Orbit</h1>
+        <div>Project Orbit</div>
+    </div>
+    <div class="stats" id="stats" aria-label="Project counters">
+        <div class="stat"><b id="cTotal">0</b><span>Projects</span></div>
+        <div class="stat"><b id="cIdea">0</b><span>Idea</span></div>
+        <div class="stat"><b id="cReady">0</b><span>Ready</span></div>
+        <div class="stat"><b id="cProg">0</b><span>In Progress</span></div>
+        <div class="stat"><b id="cBlocked">0</b><span>Blocked</span></div>
+        <div class="stat"><b id="cDone">0</b><span>Done</span></div>
+    </div>
+    <div class="header-actions">
+        <button class="header-btn data" id="btnData" type="button" aria-haspopup="dialog">Data</button>
+        <button class="header-btn deleted-link" id="btnDeleted" type="button">
+            <span class="deleted-label">Deleted</span>
+            <span class="deleted-count" id="cDeleted">0</span>
+        </button>
+        <button class="header-btn primary" id="btnNew" type="button">
+            <span class="long">+ NEW PROJECT</span><span class="short">+ NEW</span>
+        </button>
+    </div>
+</header>
+
+<main class="stage" id="stage">
+    <section class="deck" id="deck" aria-label="Project orbit">
+        <div class="orbit" id="ring"></div>
+    </section>
+    <div class="empty-state" id="emptyState">
+        <h2>No active projects</h2>
+        <p>Add a project to start your orbit, restore one from Deleted, or bring back the example projects.</p>
+        <div class="empty-actions">
+            <button class="header-btn primary" type="button" id="emptyNew">+ NEW PROJECT</button>
+            <button class="header-btn" type="button" id="emptyReset">Reset to examples</button>
+        </div>
+    </div>
+    <button class="nav-arrow left" id="btnPrev" type="button" aria-label="Previous project">&#8249;</button>
+    <button class="nav-arrow right" id="btnNext" type="button" aria-label="Next project">&#8250;</button>
+    <div class="spin" id="spin">DRAG OR FLICK TO ROTATE</div>
+</main>
+<div class="foot">Your projects stay in this browser. <span class="sep">&middot;</span> <button type="button" class="linkbtn" id="footDownload">Download this app</button></div>
+
+<!-- Add / edit -->
+<div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <form class="sheet" id="editForm" novalidate autocomplete="off">
+        <h2 id="editTitle">New project</h2>
+        <div class="help" id="editHelp">Give it a name and a next step. Everything else is optional.</div>
+        <div class="row2">
+            <div class="field"><label for="fTitle">Title</label><input type="text" id="fTitle" maxlength="120" placeholder="e.g. Paint the front door"></div>
+            <div class="field"><label for="fCode">Short code</label><input type="text" id="fCode" maxlength="16" placeholder="Auto" autocapitalize="characters"></div>
+        </div>
+        <div class="field"><label for="fDesc">Description</label><textarea id="fDesc" maxlength="2000" placeholder="What is this project and what does done look like?"></textarea></div>
+        <div class="field"><label for="fNext">Next action</label><input type="text" id="fNext" maxlength="300" placeholder="The very next concrete step"></div>
+        <div class="row3">
+            <div class="field"><label for="fStatus">Status</label>
+                <select id="fStatus"><option>Idea</option><option>Ready</option><option>In Progress</option><option>Blocked</option><option>Done</option></select></div>
+            <div class="field"><label for="fPriority">Priority</label>
+                <select id="fPriority"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+            <div class="field"><label for="fDue">Due date (optional)</label><input type="date" id="fDue"></div>
+        </div>
+        <div class="field"><span class="lbl" id="colorLbl">Color tag</span><div class="swatches" id="swatches" role="radiogroup" aria-labelledby="colorLbl"></div></div>
+        <div class="form-error" id="editError" role="alert"></div>
+        <div class="modal-actions">
+            <button type="button" class="modal-btn danger" id="editDelete" style="display:none">Delete</button>
+            <span class="spacer"></span>
+            <button type="button" class="modal-btn" id="editCancel">Cancel</button>
+            <button type="submit" class="modal-btn primary" id="editSave">Save project</button>
+        </div>
+    </form>
+</div>
+
+<!-- Details -->
+<div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="sheet">
+        <div class="detail-code" id="dCode"></div>
+        <div class="detail-title" id="dTitle"></div>
+        <div class="detail-grid">
+            <div><small>Status</small><strong id="dStatus"></strong></div>
+            <div><small>Priority</small><strong id="dPriority"></strong></div>
+            <div><small>Due</small><strong id="dDue"></strong></div>
+        </div>
+        <div class="detail-label">Description</div>
+        <div class="detail-text" id="dDesc"></div>
+        <div class="detail-label">Next action</div>
+        <div class="detail-text" id="dNext"></div>
+        <div class="stamp" id="dStamp"></div>
+        <div class="modal-actions">
+            <button type="button" class="modal-btn danger" id="dDelete">Delete</button>
+            <span class="spacer"></span>
+            <button type="button" class="modal-btn" id="dClose">Close</button>
+            <button type="button" class="modal-btn primary" id="dEdit">Edit</button>
+        </div>
+    </div>
+</div>
+
+<!-- Data menu -->
+<div class="modal" id="dataModal" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
+    <div class="sheet">
+        <h2 id="dataTitle">Your data</h2>
+        <div class="help">Projects are saved in this browser only. Export a file to back them up or move them to another device.</div>
+        <div class="menu-list">
+            <button type="button" class="modal-btn" id="mExport">Export JSON<small>Save all projects (and Deleted) to a file</small></button>
+            <button type="button" class="modal-btn" id="mImport">Import JSON&hellip;<small>Load a file you exported earlier</small></button>
+            <button type="button" class="modal-btn" id="mDlExamples">Download app<small>Get orbit.html with the example projects &mdash; one file, works offline</small></button>
+            <button type="button" class="modal-btn" id="mDlData">Download app with my projects<small>Same file, with your current projects built in</small></button>
+            <button type="button" class="modal-btn danger" id="mReset">Reset to example projects<small>Replace everything here with the examples</small></button>
+        </div>
+        <div class="modal-actions"><button type="button" class="modal-btn" id="dataClose">Close</button></div>
+    </div>
+</div>
+<input type="file" id="importFile" accept="application/json,.json" style="display:none" tabindex="-1">
+
+<!-- Generic ask -->
+<div class="modal" id="askModal" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" style="z-index:260">
+    <div class="sheet" style="width:min(520px,100%)">
+        <h2 id="askTitle"></h2>
+        <div class="help" id="askBody" style="margin-top:8px;white-space:pre-line"></div>
+        <div class="modal-actions" id="askButtons"></div>
+    </div>
+</div>
+
+<!-- Deleted view -->
+<div class="panel" id="deletedView" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="panel-head">
+        <div><h1 id="delTitle">Deleted Projects</h1><div class="sub">Soft-delete archive &mdash; restore a project or remove it for good.</div></div>
+        <button class="header-btn" type="button" id="delBack">&larr; Project Orbit</button>
+    </div>
+    <div class="panel-body"><main id="delList"></main></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastAction" style="display:none">UNDO</button></div>
+
+<script type="application/json" id="orbit-embedded-data">null</script>
+<script>
+(function(){
+'use strict';
+
+/* Capture the pristine page source before anything is rendered, so the app can save itself. */
+var PRISTINE = '<!doctype html>\n' + document.documentElement.outerHTML;
+
+/* =========================================================
+   DATA
+   ========================================================= */
+var STORAGE_KEY = 'orbit.projects.v1';
+var STATUSES = ['Idea','Ready','In Progress','Blocked','Done'];
+var PRIORITIES = ['Low','Medium','High'];
+var STATUS_COLOR = {'Idea':'#94a3b8','Ready':'#22c55e','In Progress':'#22d3ee','Blocked':'#f97316','Done':'#ffffff'};
+var PRIORITY_COLOR = {'Low':'#60a5fa','Medium':'#f59e0b','High':'#ef4444'};
+var PALETTE = [
+    ['Gold','#d8b36a'],['Green','#22c55e'],['Cyan','#22d3ee'],['Blue','#60a5fa'],
+    ['Violet','#a78bfa'],['Pink','#f472b6'],['Orange','#f97316'],['Red','#ef4444']
+];
+
+/* Example projects. due = days from today (null = no date). Edit freely. */
+var EXAMPLES = [
+  {code:'HOME-01',title:'Kitchen Renovation',description:'Replace the cabinets and countertops, add a tile backsplash and new lighting. Keep the kitchen usable for as much of the work as possible.',next_action:'Confirm the countertop template appointment for Thursday morning.',status:'In Progress',priority:'High',due:21,color:'#d8b36a'},
+  {code:'LAUNCH-02',title:'Candle Line Product Launch',description:'Launch the first handmade soy candle collection: final packaging, product photos, a simple landing page and a launch-day email to the waitlist.',next_action:'Order 200 gift boxes and approve the label proof.',status:'Ready',priority:'High',due:34,color:'#f472b6'},
+  {code:'GARDEN-03',title:'Backyard Vegetable Garden',description:'Build four raised beds along the south fence, fill them with soil and plant tomatoes, peppers, herbs and salad greens.',next_action:'Buy cedar boards and measure the fence line.',status:'Ready',priority:'Medium',due:14,color:'#22c55e'},
+  {code:'BOOK-04',title:'Novel First Draft',description:'Finish the first draft of a 60,000-word mystery set in a lighthouse town. Aim for 500 words a day and no editing until the draft is done.',next_action:'Write chapter 14: the storm night scene.',status:'In Progress',priority:'Medium',due:60,color:'#a78bfa'},
+  {code:'SIDE-05',title:'Weekend Pottery Stall',description:'Test whether handmade mugs and planters can sell at a local weekend market. Start small: one kiln load and one stall.',next_action:'Price out a kiln rental and a market stall fee.',status:'Idea',priority:'Low',due:null,color:'#f97316'},
+  {code:'FIT-06',title:'Half-Marathon Training',description:'Follow a 12-week plan to run a half marathon in under two hours. Three runs a week plus one strength session.',next_action:'Long run: 8 miles on Saturday morning.',status:'In Progress',priority:'High',due:45,color:'#22d3ee'},
+  {code:'TRIP-07',title:'Lisbon Trip Plan',description:'Five nights in Lisbon with a day trip to Sintra. Compare flights, pick a neighborhood and sketch a loose daily plan.',next_action:'Compare flight prices for the first two weeks of May.',status:'Ready',priority:'Medium',due:75,color:'#60a5fa'},
+  {code:'ADMIN-08',title:'Tax Paperwork Cleanup',description:'Gather receipts, bank statements and forms, then hand everything to the accountant in one tidy folder.',next_action:'Follow up with the brokerage about the corrected 1099.',status:'Blocked',priority:'High',due:10,color:'#ef4444'},
+  {code:'LEARN-09',title:'Conversational Spanish',description:'Reach a level where I can hold a ten-minute conversation. Daily practice app, one weekly tutor call and a Spanish podcast on walks.',next_action:'Book this week\u2019s tutor session.',status:'In Progress',priority:'Low',due:null,color:'#d8b36a'},
+  {code:'OFFICE-10',title:'Home Office Setup',description:'Turn the spare room into a quiet workspace: desk, chair, shelving, cable tidy and better lighting.',next_action:'Nothing left \u2014 enjoy the new desk.',status:'Done',priority:'Medium',due:-4,color:'#22c55e'}
+];
+var EXAMPLE_DELETED = [
+  {code:'GARAGE-11',title:'Garage Sale',description:'Sort and price everything for a one-day garage sale. Dropped for now \u2014 it can be restored any time.',next_action:'Pick a date.',status:'Idea',priority:'Low',due:null,color:'#94a3b8'}
+];
+
+function nowISO(){ return new Date().toISOString(); }
+function uid(){ return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function pad(n){ return (n<10?'0':'') + n; }
+function dateToISO(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function todayISO(){ return dateToISO(new Date()); }
+function addDaysISO(n){ var d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return dateToISO(d); }
+function parseISODate(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2]-1, +m[3], 12, 0, 0, 0);
+    if (d.getFullYear() !== +m[1] || d.getMonth() !== +m[2]-1 || d.getDate() !== +m[3]) return null;
+    return d;
+}
+function clampStr(v, max){ return (typeof v === 'string' ? v : (v == null ? '' : String(v))).replace(/\r\n/g,'\n').trim().slice(0, max); }
+
+function normStatus(v){
+    var s = clampStr(v, 40).toLowerCase().replace(/[_-]+/g,' ');
+    for (var i=0;i<STATUSES.length;i++) if (STATUSES[i].toLowerCase() === s) return STATUSES[i];
+    if (s === 'doing' || s === 'active' || s === 'running' || s === 'wip') return 'In Progress';
+    if (s === 'complete' || s === 'completed' || s === 'finished') return 'Done';
+    if (s === 'waiting' || s === 'stuck') return 'Blocked';
+    return 'Idea';
+}
+function normPriority(v){
+    var s = clampStr(v, 20).toLowerCase();
+    for (var i=0;i<PRIORITIES.length;i++) if (PRIORITIES[i].toLowerCase() === s) return PRIORITIES[i];
+    return 'Medium';
+}
+function makeCode(title, taken){
+    var word = (clampStr(title, 120).toUpperCase().match(/[A-Z0-9]+/) || ['PROJECT'])[0].slice(0, 8);
+    for (var n=1; n<1000; n++){
+        var c = word + '-' + pad(n);
+        if (!taken[c]) return c;
+    }
+    return word + '-' + Date.now().toString(36).toUpperCase();
+}
+function sanitizeProject(p, taken, seenIds){
+    if (!p || typeof p !== 'object') return null;
+    var o = {};
+    o.id = (typeof p.id === 'string' && /^[\w-]{1,64}$/.test(p.id) && !seenIds[p.id]) ? p.id : uid();
+    seenIds[o.id] = true;
+    o.title = clampStr(p.title, 120) || 'Untitled project';
+    var code = clampStr(p.code, 16).toUpperCase().replace(/[^A-Z0-9-]/g,'');
+    o.code = code || makeCode(o.title, taken);
+    taken[o.code] = true;
+    o.description = clampStr(p.description != null ? p.description : p.objective, 2000);
+    o.next_action = clampStr(p.next_action != null ? p.next_action : p.nextAction, 300);
+    o.status = normStatus(p.status);
+    o.priority = normPriority(p.priority);
+    o.due = parseISODate(clampStr(p.due, 10)) ? clampStr(p.due, 10) : '';
+    var col = clampStr(p.color, 7).toLowerCase();
+    o.color = /^#[0-9a-f]{6}$/.test(col) ? col : PALETTE[0][1];
+    o.created_at = (typeof p.created_at === 'string' && !isNaN(Date.parse(p.created_at))) ? p.created_at : nowISO();
+    o.updated_at = (typeof p.updated_at === 'string' && !isNaN(Date.parse(p.updated_at))) ? p.updated_at : o.created_at;
+    o.example = p.example === true;
+    return o;
+}
+function sanitizeState(raw){
+    if (Array.isArray(raw)) raw = {projects: raw, deleted: []};
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.projects)) return null;
+    var taken = {}, seen = {};
+    var st = {projects: [], deleted: []};
+    raw.projects.slice(0, 500).forEach(function(p){
+        var o = sanitizeProject(p, taken, seen); if (o) st.projects.push(o);
+    });
+    (Array.isArray(raw.deleted) ? raw.deleted : []).slice(0, 500).forEach(function(p){
+        var o = sanitizeProject(p, taken, seen);
+        if (o){
+            o.deleted_at = (p && typeof p.deleted_at === 'string' && !isNaN(Date.parse(p.deleted_at))) ? p.deleted_at : nowISO();
+            st.deleted.push(o);
+        }
+    });
+    return st;
+}
+function exampleState(){
+    function mk(list, isDeleted){
+        return list.map(function(e, i){
+            var t = new Date(Date.now() - (list.length - i + (isDeleted?20:0)) * 3600e3).toISOString();
+            var o = {id:uid(), code:e.code, title:e.title, description:e.description, next_action:e.next_action,
+                status:e.status, priority:e.priority, due:(e.due == null ? '' : addDaysISO(e.due)),
+                color:e.color, created_at:t, updated_at:t, example:true};
+            if (isDeleted) o.deleted_at = nowISO();
+            return o;
+        });
+    }
+    return {projects: mk(EXAMPLES,false), deleted: mk(EXAMPLE_DELETED,true)};
+}
+function readEmbedded(){
+    try {
+        var el = document.getElementById('orbit-embedded-data');
+        var txt = el ? el.textContent.trim() : '';
+        if (!txt || txt === 'null') return null;
+        return sanitizeState(JSON.parse(txt));
+    } catch(e){ return null; }
+}
+
+var state = null;
+var storageOK = true;
+
+function loadState(){
+    var raw = null;
+    try { raw = window.localStorage.getItem(STORAGE_KEY); } catch(e){ storageOK = false; }
+    if (raw){
+        try { var s = sanitizeState(JSON.parse(raw)); if (s) return s; } catch(e){}
+    }
+    var first = readEmbedded() || exampleState();
+    persist(first);
+    return first;
+}
+function persist(st){
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(st || state)); storageOK = true; return true; }
+    catch(e){ storageOK = false; return false; }
+}
+function save(){
+    if (!persist() ) toast('Could not save: this browser is blocking storage. Use Data \u203a Export JSON to keep your work.');
+}
+
+/* =========================================================
+   DOM HELPERS
+   ========================================================= */
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+}
+function dotEl(color){ var d = el('span','dot'); d.style.background = color; return d; }
+
+function fmtDate(iso){
+    var d = parseISODate(iso); if (!d) return '';
+    var o = {month:'short', day:'numeric'};
+    if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+    return d.toLocaleDateString(undefined, o);
+}
+function fmtStamp(iso){
+    var d = new Date(iso); if (isNaN(d)) return '';
+    return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}) + ' ' +
+           d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+}
+function dueInfo(p){
+    var d = parseISODate(p.due);
+    if (!d) return {text:'No date', color:'#64748b'};
+    var t = new Date(); t.setHours(12,0,0,0);
+    var diff = Math.round((d - t) / 864e5);
+    if (p.status === 'Done') return {text:fmtDate(p.due), color:'#ffffff'};
+    if (diff < 0) return {text:fmtDate(p.due) + ' (late)', color:'#ef4444'};
+    if (diff === 0) return {text:'Today', color:'#f59e0b'};
+    if (diff === 1) return {text:'Tomorrow', color:'#f59e0b'};
+    if (diff <= 7) return {text:fmtDate(p.due), color:'#f59e0b'};
+    return {text:fmtDate(p.due), color:'#94a3b8'};
+}
+
+/* =========================================================
+   ORBIT ENGINE  (physics + geometry carried over from Project Orbit)
+   ========================================================= */
+var focusedIndex = 0;
+var orbitPhase = 0;
+var dragActive = false, dragEngaged = false;
+var dragStartX = 0, dragStartY = 0, dragLastX = 0, dragLastTime = 0, dragVelocity = 0, dragStartPhase = 0;
+var orbitMotionFrame = null, orbitMotionMode = null, orbitMotionVelocity = 0, orbitMotionLastTime = 0, orbitSnapTarget = 0;
+var dragMovedTotal = 0, dragStartTarget = null;
+
+var DRAG_RESISTANCE = .92;
+var MAX_RELEASE_VELOCITY_PX_MS = 1.35;
+var INERTIA_START_PX_MS = .11;
+var ORBIT_FRICTION = .0065;
+var SNAP_SPRING = .000060;
+var SNAP_DAMPING = .014;
+var SNAP_POSITION_EPSILON = .0020;
+var SNAP_VELOCITY_EPSILON = .000080;
+var DRAG_ENGAGE_PX = 3;
+var PIXELS_PER_PROJECT = 190;
+
+var fit = {fx:1, fs:1};
+
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function getCards(){ return Array.prototype.slice.call($('deck').querySelectorAll('.project-card')); }
+
+function computeFit(){
+    var st = $('stage');
+    var W = st.clientWidth || window.innerWidth, H = st.clientHeight || window.innerHeight;
+    var first = $('deck').querySelector('.project-card');
+    var cardW = first ? first.offsetWidth : 560;
+    fit.fx = clamp(W / 1280, .3, 1);
+    var byW = (.94 * W) / (cardW * 1.265);
+    var byH = clamp(H / 718, .5, 1.15);
+    fit.fs = Math.min(1.15, byW, byH);
+    var ring = $('ring');
+    ring.style.width = Math.round(1220 * Math.max(fit.fx, .45)) + 'px';
+    ring.style.height = Math.round(250 * fit.fs) + 'px';
+}
+
+function stopOrbitMotion(){
+    if (orbitMotionFrame !== null){ cancelAnimationFrame(orbitMotionFrame); orbitMotionFrame = null; }
+    orbitMotionMode = null; orbitMotionVelocity = 0;
+}
+function commitOrbitPhase(){
+    var count = getCards().length; if (!count) return;
+    var spacing = (Math.PI * 2) / count;
+    var shift = Math.round(orbitPhase / spacing);
+    focusedIndex = (((focusedIndex - shift) % count) + count) % count;
+    orbitPhase = 0;
+    renderOrbit(false);
+}
+function beginOrbitSnap(){
+    var count = getCards().length; if (!count) return;
+    var spacing = (Math.PI * 2) / count;
+    orbitSnapTarget = Math.round(orbitPhase / spacing) * spacing;
+    startSnap();
+}
+function startSnap(){
+    orbitMotionMode = 'snap';
+    orbitMotionLastTime = performance.now();
+    if (orbitMotionFrame === null) orbitMotionFrame = requestAnimationFrame(orbitPhysicsFrame);
+}
+function beginOrbitInertia(v){
+    var count = getCards().length; if (!count) return;
+    var spacing = (Math.PI * 2) / count;
+    var lv = clamp(v, -MAX_RELEASE_VELOCITY_PX_MS, MAX_RELEASE_VELOCITY_PX_MS);
+    orbitMotionVelocity = (lv / PIXELS_PER_PROJECT) * spacing;
+    orbitMotionMode = 'inertia';
+    orbitMotionLastTime = performance.now();
+    orbitMotionFrame = requestAnimationFrame(orbitPhysicsFrame);
+}
+function orbitPhysicsFrame(now){
+    orbitMotionFrame = null;
+    var dt = Math.min(34, Math.max(1, now - orbitMotionLastTime));
+    orbitMotionLastTime = now;
+    if (orbitMotionMode === 'inertia'){
+        orbitPhase += orbitMotionVelocity * dt;
+        orbitMotionVelocity *= Math.exp(-ORBIT_FRICTION * dt);
+        renderOrbit(false);
+        if (Math.abs(orbitMotionVelocity) < .00024){ beginOrbitSnap(); return; }
+    } else if (orbitMotionMode === 'snap'){
+        var displacement = orbitSnapTarget - orbitPhase;
+        orbitMotionVelocity += displacement * SNAP_SPRING * dt;
+        orbitMotionVelocity *= Math.exp(-SNAP_DAMPING * dt);
+        orbitPhase += orbitMotionVelocity * dt;
+        renderOrbit(false);
+        if (Math.abs(displacement) < SNAP_POSITION_EPSILON && Math.abs(orbitMotionVelocity) < SNAP_VELOCITY_EPSILON){
+            orbitPhase = orbitSnapTarget;
+            orbitMotionMode = null; orbitMotionVelocity = 0;
+            renderOrbit(false);
+            commitOrbitPhase();
+            return;
+        }
+    } else { return; }
+    orbitMotionFrame = requestAnimationFrame(orbitPhysicsFrame);
+}
+function normalizeAngle(a){
+    while (a > Math.PI) a -= Math.PI * 2;
+    while (a < -Math.PI) a += Math.PI * 2;
+    return a;
+}
+function geometryForAngle(angle){
+    var sin = Math.sin(angle), cos = Math.cos(angle);
+    var frontness = (cos + 1) / 2;
+    var sideStrength = Math.pow(1 - frontness, .58);
+    var x = sin * (330 + (305 * sideStrength));
+    var rearLift = Math.pow(1 - frontness, .78);
+    var sideDrop = Math.pow(Math.abs(sin), 1.25) * 115;
+    var y = 52 - (405 * rearLift) + sideDrop;
+    var z = -285 + (645 * Math.pow(frontness, 1.55));
+    var scale = .39 + (.59 * Math.pow(frontness, 2.05));
+    var opacity = .40 + (.60 * Math.pow(frontness, 1.65));
+    var zIndex = Math.round(12 + (56 * Math.pow(frontness, 1.35)));
+    return {x:x, y:y, z:z, scale:scale, opacity:opacity, zIndex:zIndex, frontness:frontness};
+}
+function renderOrbit(animate){
+    var cards = getCards(), count = cards.length;
+    if (!count) return;
+    focusedIndex = ((focusedIndex % count) + count) % count;
+    var spacing = (Math.PI * 2) / count;
+    cards.forEach(function(card, index){
+        var angle = normalizeAngle(((index - focusedIndex) * spacing) + orbitPhase);
+        var g = geometryForAngle(angle);
+        card.style.transition = animate ? 'transform .42s cubic-bezier(.18,.72,.22,1), opacity .34s ease' : 'none';
+        card.style.transform = 'translate3d(' + (g.x * fit.fx) + 'px,' + (g.y * fit.fs) + 'px,' + g.z + 'px) scale(' + (g.scale * fit.fs) + ')';
+        card.style.opacity = String(g.opacity);
+        card.style.zIndex = String(g.zIndex);
+        var gf = Math.pow(g.frontness, 2.15);
+        card.style.borderColor = 'rgba(216,179,106,' + (.20 + .78 * gf) + ')';
+        var glowNear = 16 + 46 * gf, glowFar = 28 + 62 * gf;
+        var aNear = .08 + .48 * gf, aFar = .04 + .27 * gf, drop = 34 + 12 * gf;
+        card.style.boxShadow = '0 ' + drop + 'px 90px rgba(0,0,0,.68), 0 0 ' + glowNear + 'px rgba(216,179,106,' + aNear + '), 0 0 ' + glowFar + 'px rgba(216,179,106,' + aFar + ')';
+        var isFront = Math.abs(angle) < spacing / 2;
+        if (isFront) card.dataset.orbitFront = '1'; else delete card.dataset.orbitFront;
+        card.setAttribute('aria-hidden', isFront ? 'false' : 'true');
+        var btns = card.querySelectorAll('button');
+        for (var i=0;i<btns.length;i++) btns[i].tabIndex = isFront ? 0 : -1;
+    });
+}
+function relIndex(i){
+    var count = getCards().length;
+    var r = (((i - focusedIndex) % count) + count) % count;
+    if (r > count / 2) r -= count;
+    return r;
+}
+/* Advance the focus by `shift` projects (positive = next) with the spring animation. */
+function animateShift(shift){
+    var count = getCards().length; if (!count || !shift) return;
+    var spacing = (Math.PI * 2) / count;
+    var base = (orbitMotionMode === 'snap') ? orbitSnapTarget : Math.round(orbitPhase / spacing) * spacing;
+    orbitSnapTarget = base - shift * spacing;
+    orbitMotionVelocity = (orbitMotionMode === 'snap') ? orbitMotionVelocity : 0;
+    startSnap();
+}
+
+/* ---- pointer / touch drag ---- */
+function beginDrag(x, y, target){
+    if (target.closest && target.closest('button, a, input, textarea, select')) return false;
+    stopOrbitMotion();
+    dragActive = true; dragEngaged = false;
+    dragStartX = x; dragStartY = y; dragLastX = x;
+    dragLastTime = performance.now(); dragVelocity = 0;
+    dragStartPhase = orbitPhase; dragStartTarget = target;
+    return true;
+}
+function moveDrag(x, y, event){
+    if (!dragActive) return;
+    var dx = x - dragStartX;
+    if (!dragEngaged){
+        if (Math.abs(dx) < DRAG_ENGAGE_PX && Math.abs(y - dragStartY) < DRAG_ENGAGE_PX) return;
+        dragEngaged = true;
+    }
+    if (event && event.cancelable) event.preventDefault();
+    var count = getCards().length; if (!count) return;
+    var spacing = (Math.PI * 2) / count;
+    orbitPhase = dragStartPhase + ((dx * DRAG_RESISTANCE) / PIXELS_PER_PROJECT) * spacing;
+    var now = performance.now();
+    var dt = Math.max(1, now - dragLastTime);
+    var inst = (x - dragLastX) / dt;
+    dragVelocity = (dragVelocity * .68) + (inst * .32);
+    dragLastX = x; dragLastTime = now;
+    renderOrbit(false);
+}
+function endDrag(){
+    if (!dragActive) return;
+    dragActive = false;
+    if (!dragEngaged){
+        /* a tap: bring a background card to the front */
+        var card = dragStartTarget && dragStartTarget.closest ? dragStartTarget.closest('.project-card') : null;
+        if (card && !card.dataset.orbitFront){
+            var idx = getCards().indexOf(card);
+            if (idx >= 0) animateShift(relIndex(idx));
+        }
+        return;
+    }
+    dragEngaged = false;
+    if (Math.abs(dragVelocity) >= INERTIA_START_PX_MS) beginOrbitInertia(dragVelocity);
+    else { orbitMotionVelocity = 0; beginOrbitSnap(); }
+}
+function cancelDrag(){
+    if (!dragActive) return;
+    dragActive = false; dragEngaged = false; orbitMotionVelocity = 0; beginOrbitSnap();
+}
+function bindInput(){
+    var stage = $('stage');
+    stage.addEventListener('pointerdown', function(e){
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (dragActive) return;
+        beginDrag(e.clientX, e.clientY, e.target);
+    });
+    window.addEventListener('pointermove', function(e){ if (dragActive) moveDrag(e.clientX, e.clientY, e); }, {passive:false});
+    window.addEventListener('pointerup', function(){ endDrag(); });
+    window.addEventListener('pointercancel', function(){ cancelDrag(); });
+    var wheelAcc = 0, wheelLock = 0;
+    stage.addEventListener('wheel', function(e){
+        if (anyModalOpen()) return;
+        var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        wheelAcc += d;
+        var now = Date.now();
+        if (Math.abs(wheelAcc) > 70 && now - wheelLock > 260){
+            animateShift(wheelAcc > 0 ? 1 : -1);
+            wheelAcc = 0; wheelLock = now;
+        }
+        e.preventDefault();
+    }, {passive:false});
+    document.addEventListener('keydown', function(e){
+        if (e.key === 'Escape'){ closeTopmost(); return; }
+        if (anyModalOpen()) return;
+        var t = e.target && e.target.tagName;
+        if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+        if (e.key === 'ArrowRight'){ animateShift(1); e.preventDefault(); }
+        else if (e.key === 'ArrowLeft'){ animateShift(-1); e.preventDefault(); }
+    });
+    $('btnNext').addEventListener('click', function(){ animateShift(1); });
+    $('btnPrev').addEventListener('click', function(){ animateShift(-1); });
+    var rt = null;
+    window.addEventListener('resize', function(){
+        clearTimeout(rt);
+        rt = setTimeout(function(){ computeFit(); renderOrbit(false); }, 60);
+    });
+    window.addEventListener('orientationchange', function(){ setTimeout(function(){ computeFit(); renderOrbit(false); }, 250); });
+}
+
+/* =========================================================
+   RENDER CARDS / COUNTERS / DELETED
+   ========================================================= */
+function buildCard(p, i, n){
+    var card = el('article', 'project-card');
+    card.dataset.id = p.id;
+    card.style.setProperty('--tag', p.color);
+
+    var top = el('div', 'card-top');
+    top.appendChild(el('span', null, 'Project ' + (i + 1) + ' of ' + n));
+    if (p.example) top.appendChild(el('span', 'example-chip', 'Example'));
+    else top.appendChild(el('span', null, 'Added ' + fmtDate(dateToISO(new Date(p.created_at)))));
+    card.appendChild(top);
+
+    var key = el('div', 'project-key');
+    var kd = dotEl(p.color); key.appendChild(kd);
+    key.appendChild(el('span', null, p.code));
+    card.appendChild(key);
+
+    card.appendChild(el('div', 'project-title', p.title));
+    card.appendChild(el('div', 'objective', p.description || 'No description yet.'));
+
+    var next = el('div', 'next');
+    next.appendChild(el('b', null, 'Next Action'));
+    next.appendChild(el('span', null, p.next_action || 'Define the next action.'));
+    card.appendChild(next);
+
+    var meta = el('div', 'meta');
+    function cell(label, color, text){
+        var d = el('div'); d.appendChild(el('small', null, label));
+        var s = el('strong'); s.appendChild(dotEl(color)); s.appendChild(el('span', null, text)); d.appendChild(s);
+        meta.appendChild(d);
+    }
+    cell('Status', STATUS_COLOR[p.status], p.status);
+    cell('Priority', PRIORITY_COLOR[p.priority], p.priority);
+    var di = dueInfo(p); cell('Due', di.color, di.text);
+    card.appendChild(meta);
+
+    var ctl = el('div', 'controls');
+    var b1 = el('button', 'details', 'DETAILS'); b1.type = 'button'; b1.dataset.act = 'details';
+    var b2 = el('button', 'edit-project', 'EDIT'); b2.type = 'button'; b2.dataset.act = 'edit';
+    var b3 = el('button', 'delete-project', 'DELETE'); b3.type = 'button'; b3.dataset.act = 'delete';
+    [b1, b2, b3].forEach(function(b){ b.setAttribute('aria-label', b.textContent.charAt(0) + b.textContent.slice(1).toLowerCase() + ' ' + p.title); ctl.appendChild(b); });
+    card.appendChild(ctl);
+    return card;
+}
+function renderAll(focusId){
+    var deck = $('deck');
+    var old = getCards(); old.forEach(function(c){ c.parentNode.removeChild(c); });
+    var n = state.projects.length;
+    state.projects.forEach(function(p, i){ deck.appendChild(buildCard(p, i, n)); });
+    if (focusId){
+        for (var i=0;i<n;i++) if (state.projects[i].id === focusId){ focusedIndex = i; break; }
+    }
+    if (focusedIndex >= n) focusedIndex = Math.max(0, n - 1);
+    orbitPhase = 0; stopOrbitMotion();
+    $('emptyState').classList.toggle('show', n === 0);
+    $('ring').style.display = n === 0 ? 'none' : '';
+    $('spin').style.display = n === 0 ? 'none' : '';
+    $('btnPrev').style.display = $('btnNext').style.display = n < 2 ? 'none' : '';
+    computeFit();
+    renderOrbit(false);
+    updateCounters();
+    if ($('deletedView').classList.contains('open')) renderDeleted();
+}
+function updateCounters(){
+    var c = {Idea:0, Ready:0, 'In Progress':0, Blocked:0, Done:0};
+    state.projects.forEach(function(p){ c[p.status]++; });
+    $('cTotal').textContent = state.projects.length;
+    $('cIdea').textContent = c.Idea;
+    $('cReady').textContent = c.Ready;
+    $('cProg').textContent = c['In Progress'];
+    $('cBlocked').textContent = c.Blocked;
+    $('cDone').textContent = c.Done;
+    $('cDeleted').textContent = state.deleted.length;
+}
+function renderDeleted(){
+    var list = $('delList'); list.textContent = '';
+    if (!state.deleted.length){
+        list.appendChild(el('div', 'empty-deleted', 'No deleted projects.'));
+        return;
+    }
+    state.deleted.forEach(function(p){
+        var c = el('div', 'dcard'); c.style.setProperty('--tag', p.color); c.dataset.id = p.id;
+        c.appendChild(el('div', 'key', p.code));
+        c.appendChild(el('div', 'title', p.title));
+        if (p.description) c.appendChild(el('div', 'objective', p.description));
+        c.appendChild(el('div', 'deleted', 'Deleted: ' + fmtStamp(p.deleted_at)));
+        var b = el('div', 'btns');
+        var r = el('button', 'restore', 'RESTORE'); r.type = 'button'; r.dataset.act = 'restore';
+        var f = el('button', 'forever', 'DELETE FOREVER'); f.type = 'button'; f.dataset.act = 'forever';
+        r.setAttribute('aria-label', 'Restore ' + p.title); f.setAttribute('aria-label', 'Delete forever ' + p.title);
+        b.appendChild(r); b.appendChild(f); c.appendChild(b); list.appendChild(c);
+    });
+}
+
+/* =========================================================
+   MODAL PLUMBING
+   ========================================================= */
+var modalStack = [];
+var lastFocus = [];
+function anyModalOpen(){ return modalStack.length > 0; }
+function openModal(id){
+    var m = $(id);
+    lastFocus.push(document.activeElement);
+    m.classList.add('open'); modalStack.push(id);
+    return m;
+}
+function closeModal(id){
+    var m = $(id); m.classList.remove('open');
+    var i = modalStack.lastIndexOf(id); if (i >= 0) modalStack.splice(i, 1);
+    var f = lastFocus.pop();
+    if (f && f.focus && document.contains(f)) { try { f.focus({preventScroll:true}); } catch(e){} }
+}
+function closeTopmost(){
+    var id = modalStack[modalStack.length - 1];
+    if (!id) return;
+    if (id === 'askModal'){ resolveAsk(null); return; }
+    if (id === 'deletedView'){ closeModal('deletedView'); return; }
+    closeModal(id);
+}
+
+var askResolve = null;
+function ask(title, body, buttons){
+    return new Promise(function(resolve){
+        askResolve = resolve;
+        $('askTitle').textContent = title;
+        $('askBody').textContent = body;
+        var box = $('askButtons'); box.textContent = '';
+        buttons.forEach(function(b){
+            var btn = el('button', 'modal-btn' + (b.cls ? ' ' + b.cls : ''), b.label);
+            btn.type = 'button';
+            btn.addEventListener('click', function(){ resolveAsk(b.value); });
+            box.appendChild(btn);
+        });
+        openModal('askModal');
+        var first = box.querySelector('.primary, .danger') || box.lastChild;
+        if (first) first.focus();
+    });
+}
+function resolveAsk(v){
+    if (!askResolve) return;
+    var r = askResolve; askResolve = null;
+    closeModal('askModal'); r(v);
+}
+
+/* ---- toast ---- */
+var toastTimer = null, toastUndo = null;
+function toast(msg, undoLabel, undoFn){
+    $('toastMsg').textContent = msg;
+    var b = $('toastAction');
+    toastUndo = undoFn || null;
+    b.style.display = undoFn ? '' : 'none';
+    if (undoFn) b.textContent = undoLabel || 'UNDO';
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ $('toast').classList.remove('show'); toastUndo = null; }, undoFn ? 7000 : 3800);
+}
+
+/* =========================================================
+   CRUD
+   ========================================================= */
+var editingId = null;
+var selectedColor = PALETTE[0][1];
+
+function buildSwatches(){
+    var box = $('swatches'); box.textContent = '';
+    PALETTE.forEach(function(c){
+        var b = el('button', 'swatch'); b.type = 'button';
+        b.style.setProperty('--c', c[1]); b.dataset.color = c[1];
+        b.setAttribute('role', 'radio'); b.setAttribute('aria-label', c[0]);
+        b.setAttribute('aria-checked', 'false');
+        b.addEventListener('click', function(){ setColor(c[1]); });
+        box.appendChild(b);
+    });
+}
+function setColor(hex){
+    selectedColor = hex;
+    var bs = $('swatches').querySelectorAll('.swatch');
+    for (var i=0;i<bs.length;i++) bs[i].setAttribute('aria-checked', bs[i].dataset.color === hex ? 'true' : 'false');
+}
+function findProject(id){
+    for (var i=0;i<state.projects.length;i++) if (state.projects[i].id === id) return state.projects[i];
+    return null;
+}
+function openEditor(id){
+    editingId = id || null;
+    var p = id ? findProject(id) : null;
+    $('editTitle').textContent = p ? 'Edit project' : 'New project';
+    $('editHelp').textContent = p ? 'Change anything and save. Your edits stay in this browser.' : 'Give it a name and a next step. Everything else is optional.';
+    $('fTitle').value = p ? p.title : '';
+    $('fCode').value = p ? p.code : '';
+    $('fDesc').value = p ? p.description : '';
+    $('fNext').value = p ? p.next_action : '';
+    $('fStatus').value = p ? p.status : 'Idea';
+    $('fPriority').value = p ? p.priority : 'Medium';
+    $('fDue').value = p ? p.due : '';
+    setColor(p ? p.color : PALETTE[state.projects.length % PALETTE.length][1]);
+    $('editError').textContent = '';
+    $('editDelete').style.display = p ? '' : 'none';
+    openModal('editModal');
+    $('fTitle').focus();
+}
+function takenCodes(exceptId){
+    var t = {};
+    state.projects.concat(state.deleted).forEach(function(p){ if (p.id !== exceptId) t[p.code] = true; });
+    return t;
+}
+function saveEditor(){
+    var title = clampStr($('fTitle').value, 120);
+    if (!title){ $('editError').textContent = 'Please give the project a title.'; $('fTitle').focus(); return; }
+    var dueRaw = $('fDue').value;
+    if (dueRaw && !parseISODate(dueRaw)){ $('editError').textContent = 'That due date is not valid.'; return; }
+    var taken = takenCodes(editingId);
+    var code = clampStr($('fCode').value, 16).toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    if (!code || taken[code]) code = taken[code] && code ? makeCode(code, taken) : makeCode(title, taken);
+    var now = nowISO();
+    var focusId;
+    if (editingId){
+        var p = findProject(editingId);
+        if (!p){ closeModal('editModal'); return; }
+        p.title = title; p.code = code;
+        p.description = clampStr($('fDesc').value, 2000);
+        p.next_action = clampStr($('fNext').value, 300);
+        p.status = normStatus($('fStatus').value);
+        p.priority = normPriority($('fPriority').value);
+        p.due = dueRaw || ''; p.color = selectedColor; p.updated_at = now; p.example = false;
+        focusId = p.id;
+        toast('Saved \u201c' + title + '\u201d.');
+    } else {
+        var np = {id: uid(), code: code, title: title,
+            description: clampStr($('fDesc').value, 2000), next_action: clampStr($('fNext').value, 300),
+            status: normStatus($('fStatus').value), priority: normPriority($('fPriority').value),
+            due: dueRaw || '', color: selectedColor, created_at: now, updated_at: now, example: false};
+        state.projects.unshift(np);
+        focusId = np.id;
+        toast('Added \u201c' + title + '\u201d.');
+    }
+    save();
+    closeModal('editModal');
+    renderAll(focusId);
+}
+function openDetails(id){
+    var p = findProject(id); if (!p) return;
+    $('detailModal').dataset.id = id;
+    $('dCode').textContent = ''; $('dCode').appendChild(dotEl(p.color)); $('dCode').appendChild(el('span', null, p.code));
+    $('dTitle').textContent = p.title;
+    function fill(elId, color, text){ var s = $(elId); s.textContent = ''; s.appendChild(dotEl(color)); s.appendChild(el('span', null, text)); }
+    fill('dStatus', STATUS_COLOR[p.status], p.status);
+    fill('dPriority', PRIORITY_COLOR[p.priority], p.priority);
+    var di = dueInfo(p); fill('dDue', di.color, di.text);
+    $('dDesc').textContent = p.description || 'No description yet.';
+    $('dNext').textContent = p.next_action || 'Define the next action.';
+    $('dStamp').textContent = 'Added ' + fmtStamp(p.created_at) + ' \u00b7 Updated ' + fmtStamp(p.updated_at) + (p.example ? ' \u00b7 Example project' : '');
+    openModal('detailModal');
+    $('dClose').focus();
+}
+function deleteProject(id){
+    var p = findProject(id); if (!p) return Promise.resolve(false);
+    return ask('Delete \u201c' + p.title + '\u201d?',
+        'It moves to Deleted, where you can restore it later.',
+        [{label:'Cancel', value:false}, {label:'Delete', value:true, cls:'danger'}]).then(function(ok){
+        if (!ok) return false;
+        var idx = state.projects.indexOf(p);
+        state.projects.splice(idx, 1);
+        p.deleted_at = nowISO();
+        state.deleted.unshift(p);
+        save();
+        if (focusedIndex > idx) focusedIndex--;
+        renderAll();
+        toast('Moved \u201c' + p.title + '\u201d to Deleted.', 'UNDO', function(){ restoreProject(p.id, true); });
+        return true;
+    });
+}
+function restoreProject(id, silent){
+    var idx = -1;
+    for (var i=0;i<state.deleted.length;i++) if (state.deleted[i].id === id){ idx = i; break; }
+    if (idx < 0) return;
+    var p = state.deleted.splice(idx, 1)[0];
+    delete p.deleted_at;
+    p.updated_at = nowISO();
+    state.projects.unshift(p);
+    save();
+    renderAll(p.id);
+    if (!silent) toast('Restored \u201c' + p.title + '\u201d.');
+    else toast('Restored \u201c' + p.title + '\u201d.');
+}
+function deleteForever(id){
+    var idx = -1;
+    for (var i=0;i<state.deleted.length;i++) if (state.deleted[i].id === id){ idx = i; break; }
+    if (idx < 0) return;
+    var p = state.deleted[idx];
+    ask('Delete \u201c' + p.title + '\u201d forever?', 'This cannot be undone. Export first if you might want it back.',
+        [{label:'Cancel', value:false}, {label:'Delete forever', value:true, cls:'danger'}]).then(function(ok){
+        if (!ok) return;
+        var j = state.deleted.indexOf(p); if (j >= 0) state.deleted.splice(j, 1);
+        save(); renderAll(); toast('Deleted \u201c' + p.title + '\u201d permanently.');
+    });
+}
+
+/* =========================================================
+   EXPORT / IMPORT / DOWNLOAD / RESET
+   ========================================================= */
+function downloadBlob(name, text, type){
+    var blob = new Blob([text], {type: type});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+}
+function exportJSON(){
+    var data = {app:'orbit', version:1, exported_at:nowISO(), projects:state.projects, deleted:state.deleted};
+    downloadBlob('orbit-projects-' + todayISO() + '.json', JSON.stringify(data, null, 2) + '\n', 'application/json');
+    toast('Exported ' + state.projects.length + ' project' + (state.projects.length === 1 ? '' : 's') + '.');
+}
+function importFromText(text){
+    var parsed;
+    try { parsed = JSON.parse(text); } catch(e){ toast('That file is not valid JSON.'); return Promise.resolve(); }
+    var inc = sanitizeState(parsed);
+    if (!inc){ toast('That file does not look like an Orbit export.'); return Promise.resolve(); }
+    var msg = inc.projects.length + ' project' + (inc.projects.length === 1 ? '' : 's') + ' and ' + inc.deleted.length + ' deleted found.\n\nReplace everything here, or add them to what you already have?';
+    return ask('Import projects', msg, [
+        {label:'Cancel', value:null},
+        {label:'Add to mine', value:'merge'},
+        {label:'Replace all', value:'replace', cls:'danger'}
+    ]).then(function(choice){
+        if (!choice) return;
+        if (choice === 'replace'){
+            state = inc;
+        } else {
+            var ids = {}, codes = {};
+            state.projects.concat(state.deleted).forEach(function(p){ ids[p.id] = true; codes[p.code] = true; });
+            inc.projects.forEach(function(p){
+                if (ids[p.id]) p.id = uid();
+                if (codes[p.code]) p.code = makeCode(p.title, codes);
+                ids[p.id] = true; codes[p.code] = true;
+            });
+            inc.deleted.forEach(function(p){
+                if (ids[p.id]) p.id = uid();
+                if (codes[p.code]) p.code = makeCode(p.title, codes);
+                ids[p.id] = true; codes[p.code] = true;
+            });
+            state.projects = inc.projects.concat(state.projects);
+            state.deleted = inc.deleted.concat(state.deleted);
+        }
+        save(); focusedIndex = 0; renderAll();
+        toast('Imported ' + inc.projects.length + ' project' + (inc.projects.length === 1 ? '' : 's') + '.');
+    });
+}
+function buildAppHTML(withData){
+    var payload = 'null';
+    if (withData){
+        payload = JSON.stringify({projects:state.projects, deleted:state.deleted})
+            .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    }
+    var re = /(<script type="application\/json" id="orbit-embedded-data">)[\s\S]*?(<\/script>)/;
+    return PRISTINE.replace(re, function(m, a, b){ return a + payload + b; });
+}
+function downloadApp(withData){
+    downloadBlob('orbit.html', buildAppHTML(withData), 'text/html');
+    toast(withData ? 'Downloaded orbit.html with your projects built in.' : 'Downloaded orbit.html with the example projects.');
+}
+function resetExamples(){
+    ask('Reset to example projects?', 'This replaces all projects here (including Deleted) with the examples. Export first if you want to keep your current ones.',
+        [{label:'Cancel', value:false}, {label:'Reset', value:true, cls:'danger'}]).then(function(ok){
+        if (!ok) return;
+        state = exampleState(); save(); focusedIndex = 0; renderAll();
+        toast('Example projects restored.');
+    });
+}
+
+/* =========================================================
+   WIRING
+   ========================================================= */
+function wire(){
+    $('btnNew').addEventListener('click', function(){ openEditor(null); });
+    $('emptyNew').addEventListener('click', function(){ openEditor(null); });
+    $('emptyReset').addEventListener('click', resetExamples);
+    $('btnData').addEventListener('click', function(){ openModal('dataModal'); });
+    $('dataClose').addEventListener('click', function(){ closeModal('dataModal'); });
+    $('btnDeleted').addEventListener('click', function(){ renderDeleted(); openModal('deletedView'); $('delBack').focus(); });
+    $('delBack').addEventListener('click', function(){ closeModal('deletedView'); });
+
+    $('editForm').addEventListener('submit', function(e){ e.preventDefault(); saveEditor(); });
+    $('editCancel').addEventListener('click', function(){ closeModal('editModal'); });
+    $('editDelete').addEventListener('click', function(){
+        var id = editingId; closeModal('editModal'); deleteProject(id);
+    });
+    $('dClose').addEventListener('click', function(){ closeModal('detailModal'); });
+    $('dEdit').addEventListener('click', function(){ var id = $('detailModal').dataset.id; closeModal('detailModal'); openEditor(id); });
+    $('dDelete').addEventListener('click', function(){ var id = $('detailModal').dataset.id; closeModal('detailModal'); deleteProject(id); });
+
+    ['editModal','detailModal','dataModal'].forEach(function(id){
+        $(id).addEventListener('pointerdown', function(e){ if (e.target === $(id)) closeModal(id); });
+    });
+
+    $('deck').addEventListener('click', function(e){
+        var b = e.target.closest ? e.target.closest('button[data-act]') : null;
+        if (!b) return;
+        var card = b.closest('.project-card'); if (!card) return;
+        if (!card.dataset.orbitFront){
+            /* a tap on a background card just brings it to the front */
+            var ci = getCards().indexOf(card);
+            if (ci >= 0) animateShift(relIndex(ci));
+            return;
+        }
+        var id = card.dataset.id, act = b.dataset.act;
+        if (act === 'details') openDetails(id);
+        else if (act === 'edit') openEditor(id);
+        else if (act === 'delete') deleteProject(id);
+    });
+    $('delList').addEventListener('click', function(e){
+        var b = e.target.closest ? e.target.closest('button[data-act]') : null;
+        if (!b) return;
+        var id = b.closest('.dcard').dataset.id;
+        if (b.dataset.act === 'restore') restoreProject(id);
+        else if (b.dataset.act === 'forever') deleteForever(id);
+    });
+
+    $('mExport').addEventListener('click', function(){ exportJSON(); });
+    $('mImport').addEventListener('click', function(){ $('importFile').value = ''; $('importFile').click(); });
+    $('importFile').addEventListener('change', function(){
+        var f = this.files && this.files[0]; if (!f) return;
+        if (f.size > 5 * 1024 * 1024){ toast('That file is too large to import.'); return; }
+        var r = new FileReader();
+        var input = this;
+        r.onload = function(){ input.value = ''; closeModal('dataModal'); importFromText(String(r.result)); };
+        r.onerror = function(){ input.value = ''; toast('Could not read that file.'); };
+        r.readAsText(f);
+    });
+    $('footDownload').addEventListener('click', function(){
+        ask('Download Orbit', 'You get one file, orbit.html. Open it in any browser, online or offline. Nothing is sent anywhere.\n\nShould it come with the example projects or with your current projects?', [
+            {label:'Cancel', value:null},
+            {label:'My projects', value:'data'},
+            {label:'Examples', value:'examples', cls:'primary'}
+        ]).then(function(v){ if (v) downloadApp(v === 'data'); });
+    });
+    $('mDlExamples').addEventListener('click', function(){ downloadApp(false); });
+    $('mDlData').addEventListener('click', function(){ downloadApp(true); });
+    $('mReset').addEventListener('click', function(){ closeModal('dataModal'); resetExamples(); });
+    $('toastAction').addEventListener('click', function(){
+        var fn = toastUndo; toastUndo = null; $('toast').classList.remove('show'); if (fn) fn();
+    });
+    window.addEventListener('storage', function(e){
+        if (e.key === STORAGE_KEY && e.newValue){
+            try { var s = sanitizeState(JSON.parse(e.newValue)); if (s){ state = s; renderAll(); } } catch(err){}
+        }
+    });
+}
+
+/* =========================================================
+   START
+   ========================================================= */
+state = loadState();
+buildSwatches();
+wire();
+bindInput();
+renderAll();
+if (!storageOK) toast('This browser is blocking storage, so changes will not be kept. Use Data \u203a Export JSON.');
+})();
+</script>
+</body>
+</html>
