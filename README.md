@@ -4,9 +4,9 @@
 
 ### [▶ Try it live](https://zazsbrain.github.io/orbit/) · [⬇ Download orbit.html](https://raw.githubusercontent.com/zazsbrain/orbit/main/orbit.html)
 
-![Orbit on desktop](screenshots/desktop-1280x800.png)
+![Orbit cards rotating](screenshots/orbit-demo.gif)
 
-<!-- Demo GIF coming soon: add it here, e.g. ![Orbit demo](screenshots/demo.gif) -->
+![Orbit on desktop](screenshots/desktop-1280x800.png)
 
 <p align="center">
   <img src="screenshots/ipad-1024x1366.png" alt="Orbit on iPad" width="45%">
