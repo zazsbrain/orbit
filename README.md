@@ -1,17 +1,19 @@
-# Orbit by ZAZSBRAIN
+# Turnstile by ZAZSBRAIN
 
 **A rotating 3D deck for your projects. One file, no account, your data stays in your browser.**
 
-### [▶ Try it live](https://zazsbrain.github.io/orbit/) · [⬇ Download orbit.html](https://raw.githubusercontent.com/zazsbrain/orbit/main/orbit.html)
+### [▶ Try it live](https://zazsbrain.github.io/turnstile/) · [⬇ Download turnstile.html](https://raw.githubusercontent.com/zazsbrain/turnstile/main/turnstile.html)
 
-![Orbit cards rotating](screenshots/orbit-demo.gif)
+Also live at https://askzaz.com/turnstile-demo/
 
-![Orbit on desktop](screenshots/desktop-1280x800.png)
+![Turnstile cards rotating](screenshots/turnstile-demo.gif)
+
+![Turnstile on desktop](screenshots/desktop-1280x800.png)
 
 <p align="center">
-  <img src="screenshots/ipad-1024x1366.png" alt="Orbit on iPad" width="45%">
+  <img src="screenshots/ipad-1024x1366.png" alt="Turnstile on iPad" width="45%">
   &nbsp;
-  <img src="screenshots/phone-390x844.png" alt="Orbit on phone" width="22%">
+  <img src="screenshots/phone-390x844.png" alt="Turnstile on phone" width="22%">
 </p>
 
 ## Features
@@ -25,11 +27,13 @@
 
 ## How to use
 
-Download `orbit.html` and open it in any modern browser. There's nothing to install.
+Download `turnstile.html` and open it in any modern browser. There's nothing to install.
 
 ## Your data
 
 Your projects are stored in your browser's `localStorage`. Nothing is sent to a server. Export JSON regularly to keep a backup.
+
+If you used the earlier version (called Orbit), your projects carry over automatically in the same browser.
 
 ## License
 
